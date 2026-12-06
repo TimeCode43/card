@@ -39,6 +39,7 @@ footer{margin-top:28px;color:var(--mut);font-size:15px}
 .sw label{display:flex;gap:6px;align-items:center;margin:0;color:var(--tx);font-size:15px}
 .pb{margin:0 8px 8px 0;background:var(--am);color:#111;border-color:var(--am)}
 .pb+.pb{background:var(--bg);color:var(--tx);border-color:var(--ln)}
+#ts{display:none;position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:488px;margin:0 auto;padding:12px 14px;border:1px solid var(--ln);border-radius:14px;background:#16283c;color:var(--tx);font-size:15px;z-index:9}
 </style>
 </head>
 <body>
@@ -46,15 +47,21 @@ footer{margin-top:28px;color:var(--mut);font-size:15px}
 <section id="ed" hidden></section>
 <script>
 /*DATA*/const D={
- "area":"Казань",
- "title":"Электрик",
- "offer":"Выезд в день обращения",
- "lead":"Выберите, как вам удобнее связаться.",
- "phone":"+7 (900) 000-00-00",
- "tg":"",
- "name":"Фамилия Имя Отчество",
- "inn":"",
- "show":{"tg":1,"wa":1,"vb":1,"sms":1}
+ "area": "Камышинский район",
+ "title": "Электрик",
+ "offer": "Выезд в день обращения",
+ "lead": "Выберите, как вам удобнее связаться.",
+ "phone": "+7 (906) 168 98-79",
+ "tg": "kd_34electrc",
+ "name": "Кадынцев Артемий Дмитриевич",
+ "inn": "345302706331",
+ "msg": "Здравствуйте! Нужен электрик.",
+ "show": {
+  "tg": 1,
+  "wa": 1,
+  "vb": 1,
+  "sms": 1
+ }
 };/*END*/
 
 const $=s=>document.querySelector(s);
@@ -67,13 +74,14 @@ const IC={
  ms:'<svg viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg>'};
 const CH='<svg class="ch" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
 
+const IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent)),MOB=IOS||/Android/i.test(navigator.userAgent);
 function render(){
- const d=dg(),p=fp(d),has=d.length>=10,tg=String(D.tg||'').replace(/^@/,'').trim(),S=D.show||{},L=[];
+ const d=dg(),p=fp(d),has=d.length>=10,tg=String(D.tg||'').replace(/^@/,'').trim(),S=D.show||{},M=String(D.msg||'').trim(),L=[];
  if(has)L.push(['m','tel:+'+d,'#111',IC.ph,'Позвонить',p]);
  if(S.tg&&tg)L.push(['','https://t.me/'+encodeURIComponent(tg),'#2aabee',IC.tg,'Telegram','@'+tg]);
- if(S.wa&&has)L.push(['','https://wa.me/'+d,'#25d366',IC.ms,'WhatsApp','Написать по номеру']);
+ if(S.wa&&has)L.push(['','https://wa.me/'+d+(M?'?text='+encodeURIComponent(M):''),'#25d366',IC.ms,'WhatsApp','Написать по номеру']);
  if(S.vb&&has)L.push(['','viber://chat?number=%2B'+d,'#7360f2',IC.ms,'Viber','Откроется, если приложение установлено']);
- if(S.sms&&has)L.push(['','sms:+'+d,'#475569',IC.ms,'СМС','Обычное сообщение на номер']);
+ if(S.sms&&has)L.push(['','sms:+'+d+(M?(IOS?'&body=':'?body=')+encodeURIComponent(M):''),'#475569',IC.ms,'СМС','Обычное сообщение на номер']);
  $('#app').innerHTML='<p class="ar">'+esc(D.area)+'</p><h1>'+esc(D.title)+'</h1>'
   +(D.offer?'<p class="of">'+esc(D.offer)+'</p>':'')+(D.lead?'<p class="ld">'+esc(D.lead)+'</p>':'')
   +'<nav>'+L.map(([c,h,bg,i,t,s])=>'<a class="b '+c+'" href="'+h+'"><span class="ic" style="background:'+bg+'">'+i+'</span><span class="t"><b>'+t+'</b><span>'+esc(s)+'</span></span>'+CH+'</a>').join('')+'</nav>'
@@ -83,7 +91,7 @@ function render(){
 }
 
 /* Редактор: открывается только по ссылке с #edit */
-const F=[['area','Город · район'],['title','Заголовок'],['offer','Жёлтая строка'],['lead','Текст под заголовком'],['phone','Телефон'],['tg','Telegram (без @, необязательно)'],['name','ФИО'],['inn','ИНН (необязательно)']];
+const F=[['area','Город · район'],['title','Заголовок'],['offer','Жёлтая строка'],['lead','Текст под заголовком'],['phone','Телефон'],['tg','Telegram (без @, необязательно)'],['name','ФИО'],['inn','ИНН (необязательно)'],['msg','Текст для WhatsApp и СМС (необязательно)']];
 const SW=[['tg','Telegram'],['wa','WhatsApp'],['vb','Viber'],['sms','СМС']];
 function editor(){
  const e=$('#ed');e.hidden=location.hash!='#edit';
@@ -110,7 +118,15 @@ document.addEventListener('input',e=>{
  if(t.dataset.k){D[t.dataset.k]=t.value;render()}
  else if(t.dataset.s){D.show[t.dataset.s]=t.checked?1:0;render()}
 });
+const ts=document.createElement('div');ts.id='ts';document.body.appendChild(ts);
+let tt;const toast=t=>{ts.textContent=t;ts.style.display='block';clearTimeout(tt);tt=setTimeout(()=>{ts.style.display='none'},4500)};
 document.addEventListener('click',async e=>{
+ const lk=e.target.closest('a.b');
+ if(lk){const sc=lk.getAttribute('href').split(':')[0];
+  if(!MOB&&/^(tel|sms|viber)$/.test(sc)){e.preventDefault();await cp('+'+dg());toast('Номер скопирован. На компьютере этот способ не откроется: позвоните или напишите с телефона.')}
+  else if(sc=='viber'){let gone=false;const g=()=>{gone=true};addEventListener('blur',g,{once:true});document.addEventListener('visibilitychange',g,{once:true});
+   setTimeout(()=>{if(!gone)toast('Viber не открылся. Возможно, приложение не установлено: напишите в другом мессенджере или позвоните.')},1800)}
+ }
  const id=e.target.id,b=e.target;
  if(id=='cpn'){await cp('+'+dg());b.textContent='Скопировано ✓';setTimeout(()=>{b.textContent='Скопировать номер'},1600)}
  else if(id=='dl')dl();
