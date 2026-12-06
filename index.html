@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#040e1a">
+<title>Электрик</title>
+<style>
+:root{color-scheme:dark;--bg:#040e1a;--card:#0d1b2b;--ln:#1d3047;--tx:#f4f7fb;--mut:#8fa1b6;--am:#f2b01e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,"Segoe UI",Roboto,Inter,Arial,sans-serif;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+main,#ed{max-width:520px;margin:0 auto;padding:28px 20px 40px}
+button,input{font:inherit}
+.ar{margin:0 0 6px;color:var(--mut);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:14px}
+h1{margin:0 0 10px;font-size:clamp(44px,14vw,64px);line-height:1.02;letter-spacing:-.02em}
+.of{margin:0 0 14px;color:var(--am);font-size:22px;font-weight:700}
+.ld{margin:0 0 22px;color:#c3cfdd;font-size:19px}
+nav{display:grid;gap:10px}
+.b{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--ln);border-radius:18px;background:var(--card);color:var(--tx);text-decoration:none}
+.b.m{background:var(--am);border-color:var(--am);color:#111}
+.ic{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center}
+.ic svg{width:26px;height:26px;fill:#fff}
+.b.m .ic svg{fill:var(--am)}
+.t{flex:1;min-width:0}
+.t b{display:block;font-size:20px}
+.t span{font-size:15px;color:var(--mut)}
+.b.m .t span{color:#3b3216}
+.ch{flex:none;width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;opacity:.7}
+.nb{margin-top:24px;padding:20px;border:1.5px dashed var(--ln);border-radius:20px}
+.num{font-size:28px;font-weight:800;margin-bottom:14px}
+#cpn,.pb{padding:12px 18px;border-radius:14px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font-weight:700}
+footer{margin-top:28px;color:var(--mut);font-size:15px}
+#ed{border-top:1px solid var(--ln)}
+#ed h2{margin:0 0 6px}
+.hint{color:var(--mut);font-size:14px;margin:6px 0 14px}
+#ed label{display:block;margin:0 0 12px;color:var(--mut);font-size:13px}
+#ed input[type=text]{display:block;width:100%;margin-top:4px;padding:11px;border-radius:10px;border:1px solid var(--ln);background:var(--card);color:var(--tx)}
+.sw{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:14px}
+.sw label{display:flex;gap:6px;align-items:center;margin:0;color:var(--tx);font-size:15px}
+.pb{margin:0 8px 8px 0;background:var(--am);color:#111;border-color:var(--am)}
+.pb+.pb{background:var(--bg);color:var(--tx);border-color:var(--ln)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<section id="ed" hidden></section>
+<script>
+/*DATA*/const D={
+ "area":"Казань",
+ "title":"Электрик",
+ "offer":"Выезд в день обращения",
+ "lead":"Выберите, как вам удобнее связаться.",
+ "phone":"+7 (900) 000-00-00",
+ "tg":"",
+ "name":"Фамилия Имя Отчество",
+ "inn":"",
+ "show":{"tg":1,"wa":1,"vb":1,"sms":1}
+};/*END*/
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dg=()=>{let d=String(D.phone).replace(/\D/g,'');if(d.length==11&&d[0]=='8')d='7'+d.slice(1);if(d.length==10)d='7'+d;return d};
+const fp=d=>d.length==11&&d[0]=='7'?'+7 ('+d.slice(1,4)+') '+d.slice(4,7)+'-'+d.slice(7,9)+'-'+d.slice(9):D.phone;
+const IC={
+ ph:'<svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>',
+ tg:'<svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>',
+ ms:'<svg viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg>'};
+const CH='<svg class="ch" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
+
+function render(){
+ const d=dg(),p=fp(d),has=d.length>=10,tg=String(D.tg||'').replace(/^@/,'').trim(),S=D.show||{},L=[];
+ if(has)L.push(['m','tel:+'+d,'#111',IC.ph,'Позвонить',p]);
+ if(S.tg&&tg)L.push(['','https://t.me/'+encodeURIComponent(tg),'#2aabee',IC.tg,'Telegram','@'+tg]);
+ if(S.wa&&has)L.push(['','https://wa.me/'+d,'#25d366',IC.ms,'WhatsApp','Написать по номеру']);
+ if(S.vb&&has)L.push(['','viber://chat?number=%2B'+d,'#7360f2',IC.ms,'Viber','Откроется, если приложение установлено']);
+ if(S.sms&&has)L.push(['','sms:+'+d,'#475569',IC.ms,'СМС','Обычное сообщение на номер']);
+ $('#app').innerHTML='<p class="ar">'+esc(D.area)+'</p><h1>'+esc(D.title)+'</h1>'
+  +(D.offer?'<p class="of">'+esc(D.offer)+'</p>':'')+(D.lead?'<p class="ld">'+esc(D.lead)+'</p>':'')
+  +'<nav>'+L.map(([c,h,bg,i,t,s])=>'<a class="b '+c+'" href="'+h+'"><span class="ic" style="background:'+bg+'">'+i+'</span><span class="t"><b>'+t+'</b><span>'+esc(s)+'</span></span>'+CH+'</a>').join('')+'</nav>'
+  +(has?'<div class="nb"><div class="num">'+esc(p)+'</div><button id="cpn">Скопировать номер</button></div>':'')
+  +(D.name||D.inn?'<footer>'+esc(D.name)+(D.inn?'<br>ИНН '+esc(D.inn):'')+'</footer>':'');
+ document.title=D.title+(D.area?' · '+D.area:'');
+}
+
+/* Редактор: открывается только по ссылке с #edit */
+const F=[['area','Город · район'],['title','Заголовок'],['offer','Жёлтая строка'],['lead','Текст под заголовком'],['phone','Телефон'],['tg','Telegram (без @, необязательно)'],['name','ФИО'],['inn','ИНН (необязательно)']];
+const SW=[['tg','Telegram'],['wa','WhatsApp'],['vb','Viber'],['sms','СМС']];
+function editor(){
+ const e=$('#ed');e.hidden=location.hash!='#edit';
+ if(e.hidden||e.dataset.b)return;e.dataset.b=1;
+ e.innerHTML='<h2>Редактор</h2><p class="hint">Панель открывается только по ссылке с #edit. Посетители видят то, что записано в файле на хостинге, и изменить ничего не могут. Чтобы правки увидели все, скачай готовый файл и загрузи его вместо старого index.html.</p>'
+  +F.map(([k,t])=>'<label>'+t+'<input type="text" data-k="'+k+'" value="'+esc(D[k])+'"></label>').join('')
+  +'<div class="sw">'+SW.map(([k,t])=>'<label><input type="checkbox" data-s="'+k+'"'+(D.show[k]?' checked':'')+'> '+t+'</label>').join('')+'</div>'
+  +'<button class="pb" id="dl">Скачать готовый файл</button><button class="pb" id="cd">Скопировать данные</button><p class="hint" id="em"></p>';
+}
+const blk=()=>'/*'+'DATA*/const D='+JSON.stringify(D,null,1).replace(/</g,'\\u003c')+';/*'+'END*/';
+async function cp(t){try{await navigator.clipboard.writeText(t)}catch(e){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();try{document.execCommand('copy')}catch(_){}x.remove()}}
+async function dl(){
+ const m=$('#em');
+ try{
+  const r=await fetch(location.href.split('#')[0],{cache:'no-store'});if(!r.ok)throw 0;
+  const out=(await r.text()).replace(/\/\*DATA\*\/[\s\S]*?\/\*END\*\//,()=>blk());
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'text/html'}));a.download='index.html';
+  document.body.appendChild(a);a.click();a.remove();
+  m.textContent='Файл скачан. Загрузи его в репозиторий вместо старого index.html.';
+ }catch(e){m.textContent='Не удалось собрать файл (страница должна быть открыта с хостинга). Нажми «Скопировать данные».'}
+}
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.dataset.k){D[t.dataset.k]=t.value;render()}
+ else if(t.dataset.s){D.show[t.dataset.s]=t.checked?1:0;render()}
+});
+document.addEventListener('click',async e=>{
+ const id=e.target.id,b=e.target;
+ if(id=='cpn'){await cp('+'+dg());b.textContent='Скопировано ✓';setTimeout(()=>{b.textContent='Скопировать номер'},1600)}
+ else if(id=='dl')dl();
+ else if(id=='cd'){await cp(blk());$('#em').textContent='Данные скопированы. Вставь их в файле вместо блока от DATA до END.'}
+});
+addEventListener('hashchange',editor);
+render();editor();
+</script>
+</body>
+</html>
