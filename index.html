@@ -56,7 +56,9 @@ footer{margin-top:28px;color:var(--mut);font-size:15px}
  "name": "Кадынцев Артемий Дмитриевич",
  "inn": "345302706331",
  "msg": "Здравствуйте! Нужен электрик.",
+ "mx": "",
  "show": {
+  "mx": 1,
   "tg": 1,
   "wa": 1,
   "vb": 1,
@@ -76,9 +78,10 @@ const CH='<svg class="ch" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
 
 const IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent)),MOB=IOS||/Android/i.test(navigator.userAgent);
 function render(){
- const d=dg(),p=fp(d),has=d.length>=10,tg=String(D.tg||'').replace(/^@/,'').trim(),S=D.show||{},M=String(D.msg||'').trim(),L=[];
+ const d=dg(),p=fp(d),has=d.length>=10,tg=String(D.tg||'').replace(/^@/,'').trim(),S=D.show||{},M=String(D.msg||'').trim(),MX=/^https:\/\/max\.ru\/[\w\-\/.?=&%@+~]+$/.test(String(D.mx||'').trim())?String(D.mx).trim():'',L=[];
  if(has)L.push(['m','tel:+'+d,'#111',IC.ph,'Позвонить',p]);
  if(S.tg&&tg)L.push(['','https://t.me/'+encodeURIComponent(tg),'#2aabee',IC.tg,'Telegram','@'+tg]);
+ if(S.mx&&MX)L.push(['',MX,'#2d6df6',IC.ms,'MAX','Откроется в приложении, если оно установлено']);
  if(S.wa&&has)L.push(['','https://wa.me/'+d+(M?'?text='+encodeURIComponent(M):''),'#25d366',IC.ms,'WhatsApp','Написать по номеру']);
  if(S.vb&&has)L.push(['','viber://chat?number=%2B'+d,'#7360f2',IC.ms,'Viber','Откроется, если приложение установлено']);
  if(S.sms&&has)L.push(['','sms:+'+d+(M?(IOS?'&body=':'?body=')+encodeURIComponent(M):''),'#475569',IC.ms,'СМС','Обычное сообщение на номер']);
@@ -91,8 +94,8 @@ function render(){
 }
 
 /* Редактор: открывается только по ссылке с #edit */
-const F=[['area','Город · район'],['title','Заголовок'],['offer','Жёлтая строка'],['lead','Текст под заголовком'],['phone','Телефон'],['tg','Telegram (без @, необязательно)'],['name','ФИО'],['inn','ИНН (необязательно)'],['msg','Текст для WhatsApp и СМС (необязательно)']];
-const SW=[['tg','Telegram'],['wa','WhatsApp'],['vb','Viber'],['sms','СМС']];
+const F=[['area','Город · район'],['title','Заголовок'],['offer','Жёлтая строка'],['lead','Текст под заголовком'],['phone','Телефон'],['tg','Telegram (без @, необязательно)'],['mx','Ссылка на профиль MAX: Профиль → Поделиться (https://max.ru/u/…)'],['name','ФИО'],['inn','ИНН (необязательно)'],['msg','Текст для WhatsApp и СМС (необязательно)']];
+const SW=[['tg','Telegram'],['mx','MAX'],['wa','WhatsApp'],['vb','Viber'],['sms','СМС']];
 function editor(){
  const e=$('#ed');e.hidden=location.hash!='#edit';
  if(e.hidden||e.dataset.b)return;e.dataset.b=1;
